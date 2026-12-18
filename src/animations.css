@@ -248,16 +248,33 @@
 .contact-panel {
   position: relative;
   overflow: hidden;
-  border: 1.5px solid transparent;
-  background:
-    radial-gradient(
-      circle at top,
-      rgba(124, 58, 237, 0.2),
-      transparent 65%
-    ) padding-box,
-    #11172b padding-box,
-    conic-gradient(from var(--angle), #8b5cf6, #67e8f9, #8b5cf6) border-box;
+}
+
+.contact-panel::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  content: '';
+  background: conic-gradient(
+    from var(--angle),
+    #8b5cf6,
+    #67e8f9,
+    #8b5cf6
+  );
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
   animation: contactBorderSpin 6s linear infinite;
+  pointer-events: none;
+}
+
+.contact-panel > * {
+  position: relative;
+  z-index: 1;
 }
 
 @keyframes contactBorderSpin {
@@ -329,7 +346,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gradient-text,
-  .contact-panel,
+  .contact-panel::before,
   .hero-glow,
   .circle-one,
   .circle-two {
