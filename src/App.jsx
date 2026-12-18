@@ -1,6 +1,11 @@
 
-import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { useRef, useState } from 'react'
+import {
+  motion,
+  MotionConfig,
+  useScroll,
+  useSpring,
+} from 'framer-motion'
 import {
   Menu,
   X,
@@ -19,6 +24,35 @@ import {
   Layers,
   MessageCircle,
 } from 'lucide-react'
+import ScrollProgress from './components/ScrollProgress.jsx'
+import CursorGlow from './components/CursorGlow.jsx'
+import Magnetic from './components/Magnetic.jsx'
+import TiltCard from './components/TiltCard.jsx'
+import SplitText from './components/SplitText.jsx'
+import useActiveSection from './hooks/useActiveSection.js'
+import './animations.css'
+
+const heroContainer = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.15 } },
+}
+
+const heroItem = {
+  hidden: { opacity: 0, y: 28 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+  },
+}
+
+const imageReveal = {
+  hidden: { clipPath: 'inset(0 0 100% 0 round 12px)' },
+  visible: {
+    clipPath: 'inset(0 0 0% 0 round 12px)',
+    transition: { duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] },
+  },
+}
 
 const fadeUp = {
   hidden: { opacity: 0, y: 35 },
@@ -211,13 +245,27 @@ const navigation = [
   'Contact',
 ]
 
+const sectionIds = navigation.map((item) => item.toLowerCase())
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const activeSection = useActiveSection(sectionIds)
+  const timelineRef = useRef(null)
+  const { scrollYProgress: timelineProgress } = useScroll({
+    target: timelineRef,
+    offset: ['start 75%', 'end 60%'],
+  })
+  const timelineScale = useSpring(timelineProgress, {
+    stiffness: 100,
+    damping: 24,
+  })
 
   const closeMenu = () => setMenuOpen(false)
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
+      <ScrollProgress />
+      <CursorGlow />
       <div className="ambient-floats" aria-hidden="true">
         <span className="ambient-orb orb-one"></span>
         <span className="ambient-orb orb-two"></span>
@@ -246,6 +294,7 @@ function App() {
               <a
                 key={item}
                 href={`#${item.toLowerCase()}`}
+                className={activeSection === item.toLowerCase() ? 'active' : ''}
                 onClick={closeMenu}
               >
                 {item}
@@ -272,44 +321,47 @@ function App() {
               className="hero-content"
               initial="hidden"
               animate="visible"
-              variants={fadeLeft}
-              transition={{ duration: 0.8 }}
+              variants={heroContainer}
             >
-              <p className="eyebrow">
+              <motion.p className="eyebrow" variants={heroItem}>
                 <span className="status-dot"></span>
                 Aspiring IT Professional
-              </p>
+              </motion.p>
 
               <h1>
-                Hello, I'm
+                <SplitText text="Hello, I'm" />
                 <br />
-                <span className="gradient-text">Evelyn Gubaton.</span>
+                <SplitText text="Evelyn Gubaton." gradient />
               </h1>
 
-              <h2 className="hero-subtitle">
+              <motion.h2 className="hero-subtitle" variants={heroItem}>
                 BS Information Technology Student
-              </h2>
+              </motion.h2>
 
-              <p className="hero-description">
+              <motion.p className="hero-description" variants={heroItem}>
                 I'm an Information Technology student who enjoys exploring
                 technology, creative design, and digital solutions. I love
                 turning ideas into meaningful digital experiences through
                 thoughtful design and continuous learning.
-              </p>
+              </motion.p>
 
-              <div className="button-row">
-                <a href="#projects" className="primary-button">
-                  Explore My Work
-                  <ArrowUpRight size={18} />
-                </a>
+              <motion.div className="button-row" variants={heroItem}>
+                <Magnetic>
+                  <a href="#projects" className="primary-button">
+                    Explore My Work
+                    <ArrowUpRight size={18} />
+                  </a>
+                </Magnetic>
 
-                <a href="#contact" className="secondary-button">
-                  Contact Me
-                  <Mail size={17} />
-                </a>
-              </div>
+                <Magnetic>
+                  <a href="#contact" className="secondary-button">
+                    Contact Me
+                    <Mail size={17} />
+                  </a>
+                </Magnetic>
+              </motion.div>
 
-              <div className="hero-social">
+              <motion.div className="hero-social" variants={heroItem}>
                 <a
                   href="https://github.com/evelyn-hue"
                   target="_blank"
@@ -333,7 +385,7 @@ function App() {
                 >
                 <MessageCircle size={18} />
                 </a>
-              </div>
+              </motion.div>
             </motion.div>
 
             <motion.div
@@ -345,8 +397,10 @@ function App() {
             >
               <div className="hero-glow"></div>
 
-              <motion.div
+              <TiltCard
                 className="portrait-frame"
+                spotlight={false}
+                max={10}
                 animate={{ y: [0, -12, 0] }}
                 transition={{
                   duration: 5,
@@ -361,7 +415,7 @@ function App() {
                     className="hero-portrait"
                   />
                 </div>
-              </motion.div>
+              </TiltCard>
 
               <motion.div
                 className="floating-card floating-card-top"
@@ -552,7 +606,7 @@ function App() {
                 const Icon = skill.icon
 
                 return (
-                  <motion.div
+                  <TiltCard
                     className="skill-card"
                     key={skill.title}
                     initial="hidden"
@@ -578,7 +632,7 @@ function App() {
                         </span>
                       ))}
                     </div>
-                  </motion.div>
+                  </TiltCard>
                 )
               })}
             </div>
@@ -607,7 +661,8 @@ function App() {
 
             <div className="projects-grid">
               {projects.map((project, index) => (
-                <motion.article
+                <TiltCard
+                  as="article"
                   className="project-card"
                   key={project.number}
                   initial="hidden"
@@ -619,7 +674,10 @@ function App() {
                     delay: index * 0.06,
                   }}
                 >
-                  <div className="project-image-wrapper">
+                  <motion.div
+                    className="project-image-wrapper"
+                    variants={imageReveal}
+                  >
                     <img
                       src={project.image}
                       alt={project.title}
@@ -630,7 +688,7 @@ function App() {
                     <span className="project-image-label">
                       {project.type}
                     </span>
-                  </div>
+                  </motion.div>
 
                   <div className="project-card-content">
                     <div className="project-number">
@@ -662,7 +720,7 @@ function App() {
                       </div>
                     )}
                   </div>
-                </motion.article>
+                </TiltCard>
               ))}
             </div>
           </div>
@@ -687,7 +745,12 @@ function App() {
               </p>
             </motion.div>
 
-            <div className="education-timeline">
+            <div className="education-timeline" ref={timelineRef}>
+              <motion.div
+                className="timeline-fill"
+                style={{ scaleY: timelineScale }}
+                aria-hidden="true"
+              />
               {education.map((item, index) => (
                 <motion.div
                   className="education-item"
@@ -766,57 +829,67 @@ function App() {
               </p>
 
               <div className="contact-links">
-                <a
-                  className="primary-button"
-                  href="mailto:gubatonpawpaw@gmail.com"
-                >
-                  <Mail size={18} />
-                  Send Me an Email
-                </a>
+                <Magnetic>
+                  <a
+                    className="primary-button"
+                    href="mailto:gubatonpawpaw@gmail.com"
+                  >
+                    <Mail size={18} />
+                    Send Me an Email
+                  </a>
+                </Magnetic>
 
-                <a
-                  className="secondary-button"
-                  href="https://github.com/evelyn-hue"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Code2 size={18} />
-                  GitHub
-                  <ArrowUpRight size={15} />
-                </a>
+                <Magnetic>
+                  <a
+                    className="secondary-button"
+                    href="https://github.com/evelyn-hue"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Code2 size={18} />
+                    GitHub
+                    <ArrowUpRight size={15} />
+                  </a>
+                </Magnetic>
 
-                <a
-                  className="secondary-button"
-                  href="https://www.instagram.com/pwpwgbtn/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Globe size={18} />
-                  Instagram
-                  <ArrowUpRight size={15} />
-                </a>
+                <Magnetic>
+                  <a
+                    className="secondary-button"
+                    href="https://www.instagram.com/pwpwgbtn/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Globe size={18} />
+                    Instagram
+                    <ArrowUpRight size={15} />
+                  </a>
+                </Magnetic>
 
-                <a
-                  className="secondary-button"
-                  href="https://www.facebook.com/evelyn.gubaton.415446/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <MessageCircle size={18} />
-                  Facebook
-                  <ArrowUpRight size={15} />
-                </a>
+                <Magnetic>
+                  <a
+                    className="secondary-button"
+                    href="https://www.facebook.com/evelyn.gubaton.415446/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <MessageCircle size={18} />
+                    Facebook
+                    <ArrowUpRight size={15} />
+                  </a>
+                </Magnetic>
 
-                <a
-                  className="secondary-button"
-                  href="https://wa.me/639954837293"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <MessageCircle size={18} />
-                  WhatsApp
-                  <ArrowUpRight size={15} />
-                </a>
+                <Magnetic>
+                  <a
+                    className="secondary-button"
+                    href="https://wa.me/639954837293"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <MessageCircle size={18} />
+                    WhatsApp
+                    <ArrowUpRight size={15} />
+                  </a>
+                </Magnetic>
               </div>
             </motion.div>
           </div>
@@ -841,7 +914,7 @@ function App() {
           </a>
         </div>
       </footer>
-    </>
+    </MotionConfig>
   )
 }
 
