@@ -203,7 +203,7 @@ const projects = [
       '/images/pawpaluxe-banner.gif',
     description:
       'A promotional home page banner design for a pet shop concept. It features a pet product, brand introduction, social media details, and a shopping call-to-action.',
-    technologies: ['Figma', 'Web Design', 'Graphic Design'],
+    technologies: ['Photoshop', 'Web Design', 'Graphic Design'],
   },
 ]
 
@@ -410,8 +410,8 @@ function App() {
               >
                 <div className="portrait-inner">
                   <img
-                    src="/images/madam.jpg"
-                    alt="Temporary profile portrait"
+                    src="/images/angas.png"
+                    alt="Evelyn Gubaton portrait"
                     className="hero-portrait"
                   />
                 </div>
