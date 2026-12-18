@@ -270,6 +270,14 @@
   animation: aboutFloat 6s ease-in-out infinite;
 }
 
+.contact-panel .section-label {
+  color: #67e8f9;
+}
+
+.contact-panel > p:not(.section-label) {
+  color: #e2e8f0;
+}
+
 .portrait-inner {
   position: relative;
   overflow: visible;
